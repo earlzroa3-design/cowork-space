@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Policies, Floor plan & Audit | CoWorkSpace Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#f6f7fb;--ink:#14192b;--muted:#6b7285;--brand:#c8102e;--navy:#1f2a44;--gold:#c9a96a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 4%;display:flex;justify-content:space-between;align-items:center}
+header b{font-family:'Playfair Display',serif;font-size:1.2rem}header a{color:var(--gold);text-decoration:none;font-weight:600}
+main{width:min(1100px,94%);margin:24px auto 80px;display:grid;gap:20px}
+.card{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(20,25,43,.08);padding:20px}
+h2{font-family:'Playfair Display',serif;margin:0 0 4px}.muted{color:var(--muted);font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0}
+label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600}
+input,select{padding:9px 11px;border:1px solid #d7dbe8;border-radius:9px;font:inherit}
+button{border:0;border-radius:999px;padding:9px 18px;font-weight:700;background:var(--brand);color:#fff;cursor:pointer}
+button.g{background:#fff;color:var(--navy);border:1px solid #cfd4e4}button.sm{padding:5px 12px;font-size:.78rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eceef4;vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}td input{width:64px;padding:5px 7px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.msg{margin-top:8px;font-weight:600;font-size:.85rem}
+.ok{color:#1f9d55}.bad{color:var(--brand)}pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:.75rem;color:#454b5e}
+</style>
+</head>
+<body>
+<header><b>CoWorkSpace Admin &middot; Policies & Audit</b><a href="index.html">← Back to admin</a></header>
+<main id="main" hidden>
+  <section class="card"><h2>Booking policies</h2><p class="muted">Changes apply immediately to every new booking. No code change needed.</p>
+    <div class="grid" id="pol"></div><button id="polSave" type="button">Save policies</button><div class="msg" id="polMsg"></div></section>
+
+  <section class="card"><h2>Blackout dates</h2><p class="muted">Dates when spaces cannot be booked (holidays, maintenance). Leave "Room ID" empty to close everything.</p>
+    <div class="row"><label>From<input type="date" id="bf" /></label><label>To<input type="date" id="bt" /></label>
+    <label>Room ID (optional)<input type="number" id="br" min="1" style="width:130px" /></label><label>Reason<input id="bw" placeholder="Holiday" style="min-width:200px" /></label>
+    <button id="bAdd" type="button">Add blackout</button></div><div class="msg" id="bMsg"></div>
+    <table style="margin-top:12px"><thead><tr><th>From</th><th>To</th><th>Space</th><th>Reason</th><th></th></tr></thead><tbody id="bBody"></tbody></table></section>
+
+  <section class="card"><h2>Floor plan layout</h2><p class="muted">Position of each space on its floor, in percent of the plan (x + width and y + height must stay within 100).</p>
+    <table><thead><tr><th>ID</th><th>Space</th><th>Floor</th><th>X</th><th>Y</th><th>W</th><th>H</th><th></th></tr></thead><tbody id="fBody"></tbody></table><div class="msg" id="fMsg"></div></section>
+
+  <section class="card"><h2>Audit log</h2><p class="muted">Every booking, release, check-in, cancellation, waitlist and policy change. Keep for 24 months.</p>
+    <div class="row"><label>Entity<select id="ae"><option value="">All</option><option>booking</option><option>waitlist</option><option>settings</option><option>blackout</option><option>room</option></select></label>
+    <label>Search<input id="aq" placeholder="booking ref, text" /></label><button id="aGo" type="button" class="g">Filter</button></div>
+    <table style="margin-top:12px"><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Ref</th><th>Detail</th></tr></thead><tbody id="aBody"></tbody></table>
+    <div class="row" style="margin-top:10px"><button class="g sm" id="aPrev" type="button">← Newer</button><span class="muted" id="aPg"></span><button class="g sm" id="aNext" type="button">Older →</button></div></section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const API = new URL("../api/", document.baseURI).href;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const token = () => localStorage.getItem("cws_token") || sessionStorage.getItem("cws_token");
+  async function api(path, method, body) {
+    const h = { Authorization: "Bearer " + token() }; if (body) { h["Content-Type"] = "application/json"; }
+    const res = await fetch(API + path, { method: method || "GET", headers: h, body: body ? JSON.stringify(body) : undefined });
+    const j = await res.json().catch(() => ({}));
+    if (res.status === 401 || res.status === 403) { location.href = "../index.html"; throw new Error("Administrator access only."); }
+    if (!res.ok || j.success === false) { throw new Error(j.message || "Error " + res.status); }
+    return j;
+  }
+  const say = (id, m, good) => { const e = $(id); e.textContent = m; e.className = "msg " + (good ? "ok" : "bad"); };
+  if (!token()) { location.href = "../index.html"; return; }
+
+  async function loadPol() {
+    const j = await api("admin/settings.php");
+    $("#pol").innerHTML = j.data.settings.map((s) => '<label>' + esc(s.label) + '<input type="number" data-k="' + esc(s.key) + '" min="' + s.min + '" max="' + s.max + '" value="' + s.value + '" /><span class="muted">Default ' + s.default + ", allowed " + s.min + "-" + s.max + "</span></label>").join("");
+  }
+  $("#polSave").onclick = async () => {
+    const o = {}; document.querySelectorAll("#pol input").forEach((i) => { o[i.dataset.k] = parseInt(i.value, 10); });
+    try { const j = await api("admin/settings.php", "POST", { settings: o }); say("#polMsg", j.message, true); loadPol(); } catch (e) { say("#polMsg", e.message); }
+  };
+
+  async function loadB() {
+    const j = await api("admin/blackouts.php");
+    $("#bBody").innerHTML = j.data.blackouts.length ? j.data.blackouts.map((b) => "<tr><td>" + esc(b.date_from) + "</td><td>" + esc(b.date_to) + "</td><td>" + esc(b.room_name || "All spaces") + "</td><td>" + esc(b.reason) + '</td><td><button class="g sm" data-d="' + b.id + '" type="button">Remove</button></td></tr>').join("") : '<tr><td colspan="5" class="muted">No blackout periods.</td></tr>';
+    document.querySelectorAll("[data-d]").forEach((b) => { b.onclick = async () => { try { await api("admin/blackouts.php", "POST", { action: "delete", id: +b.dataset.d }); loadB(); } catch (e) { say("#bMsg", e.message); } }; });
+  }
+  $("#bAdd").onclick = async () => {
+    try { const j = await api("admin/blackouts.php", "POST", { action: "add", date_from: $("#bf").value, date_to: $("#bt").value || $("#bf").value, room_id: $("#br").value || null, reason: $("#bw").value }); say("#bMsg", j.message, true); loadB(); }
+    catch (e) { say("#bMsg", e.message); }
+  };
+
+  async function loadF() {
+    const j = await api("rooms/floorplan.php?hours=1");
+    $("#fBody").innerHTML = j.data.spaces.map((s) => '<tr data-id="' + s.id + '"><td>' + s.id + "</td><td>" + esc(s.name) + '</td><td><input data-f="floor" value="' + esc(s.floor) + '" style="width:54px" /></td>' +
+      ["x", "y", "w", "h"].map((k) => '<td><input type="number" data-f="pos_' + k + '" value="' + (s[k] == null ? "" : s[k]) + '" /></td>').join("") + '<td><button class="g sm" type="button">Save</button></td></tr>').join("");
+    document.querySelectorAll("#fBody tr").forEach((tr) => {
+      tr.querySelector("button").onclick = async () => {
+        const o = { id: +tr.dataset.id }; tr.querySelectorAll("input").forEach((i) => { o[i.dataset.f] = i.dataset.f === "floor" ? i.value : parseInt(i.value, 10); });
+        try { const r = await api("admin/room_position.php", "POST", o); say("#fMsg", r.message, true); } catch (e) { say("#fMsg", e.message); }
+      };
+    });
+  }
+
+  let page = 1, pages = 1;
+  async function loadA() {
+    const p = new URLSearchParams({ page: page, per: 20, entity: $("#ae").value, q: $("#aq").value });
+    const j = await api("admin/audit.php?" + p);
+    pages = j.data.page.pages;
+    $("#aBody").innerHTML = j.data.rows.length ? j.data.rows.map((r) => "<tr><td>" + esc(r.created_at) + "</td><td>" + esc(r.actor_name || "system") + "</td><td>" + esc(r.action) + "</td><td>" + esc(r.entity_ref || "") + "</td><td><pre>" + esc(r.detail || "") + "</pre></td></tr>").join("") : '<tr><td colspan="5" class="muted">No entries.</td></tr>';
+    $("#aPg").textContent = "Page " + page + " of " + pages + " (" + j.data.page.total + " entries)";
+  }
+  $("#aGo").onclick = () => { page = 1; loadA(); };
+  $("#aPrev").onclick = () => { if (page > 1) { page--; loadA(); } };
+  $("#aNext").onclick = () => { if (page < pages) { page++; loadA(); } };
+
+  Promise.all([loadPol(), loadB(), loadF(), loadA()]).then(() => { $("#main").hidden = false; }).catch((e) => { document.body.insertAdjacentHTML("beforeend", '<p style="padding:20px" class="bad">' + esc(e.message) + "</p>"); });
+})();
+</script>
+</body>
+</html>

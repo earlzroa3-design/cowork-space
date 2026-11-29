@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CoWorkSpace Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+<div id="gate" class="gate">Checking administrator access…</div>
+
+<div class="shell" id="shell" hidden>
+  <aside class="side">
+    <div class="brand"><span class="dot"></span>CoWorkSpace <small>Admin</small></div>
+    <nav id="menu">
+      <a href="#dashboard" data-v="dashboard">📊 Dashboard</a>
+      <a href="#users" data-v="users">👥 Users</a>
+      <a href="#bookings" data-v="bookings">📅 Bookings</a>
+      <a href="#penalties" data-v="penalties">⚠️ Penalties</a>
+      <a href="#reviews" data-v="reviews">⭐ Review moderation</a>
+      <a href="#rooms" data-v="rooms">🏢 Rooms</a>
+      <a href="#database" data-v="database">🗄️ Database viewer</a>
+    </nav>
+    <div class="side-foot">
+      <div id="who" class="who"></div>
+      <a class="sbtn" href="policy.html">⚙️ Policies, floor plan &amp; audit</a>
+      <a class="sbtn" href="../index.html">← Back to website</a>
+      <button class="sbtn" id="logout" type="button">Log out</button>
+    </div>
+  </aside>
+  <main class="main"><div id="view"></div></main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<script src="admin.js"></script>
+</body>
+</html>

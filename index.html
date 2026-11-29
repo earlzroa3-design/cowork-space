@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CoWorkSpace – Meeting Room Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/extras.css" />   <!-- UPGRADE: reviews, live availability, bigger My Bookings -->
+</head>
+<body>
+
+<!-- ============ NAVBAR (shows Log in, or your name + My Bookings + Log out) ============ -->
+<nav class="nav" id="nav">
+  <div class="container">
+    <a href="#top" class="logo"><span class="dot"></span>CoWorkSpace</a>
+    <ul>
+      <li><a href="#rooms">Rooms</a></li>
+      <li><a href="book.html">Smart Booking</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+    </ul>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header id="top" class="hero" style="--hero-img:url(../images/hero.jpg)">
+  <div class="container">
+    <span class="eyebrow" style="color:var(--gold)">Meeting &amp; Training Rooms</span>
+    <h1>Book the perfect room for <em>every meeting</em></h1>
+    <p>Modern boardrooms, training halls and huddle spaces — reserve in seconds, impress for hours.</p>
+    <div class="hero-cta">
+      <a href="#rooms" class="btn btn-primary">Browse Rooms</a>
+      <a href="#how" class="btn btn-ghost">How it works</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ SEARCH ============ -->
+<div class="search"><div class="container">
+  <form id="searchForm">
+    <div class="field"><label for="sDate">Date</label><input type="date" id="sDate" /></div>
+    <div class="field"><label for="sTime">Start time</label><input type="time" id="sTime" /></div>
+    <div class="field"><label for="sGuests">Guests</label><input type="number" id="sGuests" min="1" max="50" /></div>
+    <div class="field"><label for="sType">Room type</label>
+      <select id="sType"><option>All</option><option>Boardroom</option><option>Training</option><option>Huddle</option></select></div>
+    <button class="btn btn-primary" type="submit">Search Rooms</button>
+  </form>
+</div></div>
+
+<!-- ============ STATS (from the database) ============ -->
+<div class="stats"><div class="container grid" id="stats"></div></div>
+
+<!-- ============ ROOMS (from the database) ============ -->
+<section id="rooms">
+  <div class="container center">
+    <span class="eyebrow">Our Spaces</span>
+    <h2 class="title">Find your ideal room</h2>
+    <p class="sub">Choose from our curated collection of professional spaces.</p>
+    <div class="filters" id="filters"></div>
+    <p class="note" id="windowNote"></p>
+    <div class="rooms" id="roomList" style="text-align:left"></div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section id="features" class="features">
+  <div class="container center">
+    <span class="eyebrow" style="color:var(--gold)">Why CoWorkSpace</span>
+    <h2 class="title">Everything your meeting needs</h2>
+    <p class="sub">Comfort, technology and service — included with every booking.</p>
+    <div class="grid" style="text-align:left">
+      <div class="feat"><div class="ic">⚡</div><h3>Instant Booking</h3><p>See live availability and confirm your room in under a minute.</p></div>
+      <div class="feat"><div class="ic">🖥️</div><h3>Smart Equipment</h3><p>Displays, video conferencing and sound systems ready to go.</p></div>
+      <div class="feat"><div class="ic">☕</div><h3>Rooms &amp; Hot Desks</h3><p>Pick a meeting room or a hot desk on an interactive floor plan, or let us auto-assign the best fit.</p></div>
+      <div class="feat"><div class="ic">🔒</div><h3>Secure &amp; Private</h3><p>Soundproof rooms and in-app check-in for every booking.</p></div>
+      <div class="feat"><div class="ic">📅</div><h3>Calendar Sync</h3><p>Every booking creates a calendar event. Download the .ics file and add it to Google, Outlook or Apple Calendar.</p></div>
+      <div class="feat"><div class="ic">🛟</div><h3>24/7 Support</h3><p>Our team is always one message away if you need anything.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how">
+  <div class="container center">
+    <span class="eyebrow">Simple Process</span>
+    <h2 class="title">Book in 4 easy steps</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Search</h3><p>Pick a date, time and group size.</p></div>
+      <div class="step"><div class="n">2</div><h3>Choose</h3><p>Compare rooms, photos and amenities.</p></div>
+      <div class="step"><div class="n">3</div><h3>Reserve</h3><p>Confirm your details in one step.</p></div>
+      <div class="step"><div class="n">4</div><h3>Meet</h3><p>Show up and everything is ready.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVIEWS (from the database) ============ -->
+<section id="reviews" style="padding-top:0">
+  <div class="container center">
+    <span class="eyebrow">Testimonials</span>
+    <h2 class="title">Loved by teams everywhere</h2>
+    <div class="tgrid" id="reviewList" style="text-align:left"></div>
+    <div id="reviewArea"></div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<div class="cta"><div class="container">
+  <div class="box" style="--cta-img:url(../images/cta.jpg)">
+    <h2>Ready to host your next meeting?</h2>
+    <p>Reserve a room today and get free coffee on your first booking.</p>
+    <a href="#rooms" class="btn btn-primary">Start Booking</a>
+  </div>
+</div></div>
+
+<!-- ============ FOOTER ============ -->
+<footer><div class="container">
+  <div class="cols">
+    <div><div class="logo" style="color:#fff;margin-bottom:12px"><span class="dot"></span>CoWorkSpace</div>
+      <p>Modern meeting and training rooms, booked in seconds.</p></div>
+    <div><h4>Company</h4><ul><li>About</li><li>Careers</li><li>Contact</li></ul></div>
+    <div><h4>Rooms</h4><ul><li>Boardrooms</li><li>Training</li><li>Huddle</li></ul></div>
+    <div><h4>Support</h4><ul><li>Help Center</li><li>Terms</li><li>Privacy</li></ul></div>
+  </div>
+  <div class="copy">© <span id="year"></span> CoWorkSpace. All rights reserved.</div>
+</div></footer>
+
+<!-- ============ LOG IN / SIGN UP PAGE (your login design, opens on top of the homepage) ============ -->
+<div class="auth-overlay" id="authOverlay" hidden>
+  <div class="a-shell">
+    <aside class="a-plan">
+      <div class="a-brand">CoWorkSpace</div>
+      <div>
+        <h1>Find a room. Book it in seconds.</h1>
+        <p>Focus rooms, call booths and boardrooms, all in one place.</p>
+      </div>
+      <div class="a-floor">
+        <div class="a-chips" id="aChips" role="group" aria-label="Filter rooms by type"></div>
+        <div class="a-rooms" id="aRooms"></div>
+        <button type="button" class="a-more" id="aMore"></button>
+      </div>
+    </aside>
+    <main class="a-auth">
+      <button type="button" class="a-close" id="aClose">✕ Back to home</button>
+      <section class="a-card">
+        <div class="a-tabs" role="tablist">
+          <button class="a-tab" role="tab" id="tabLogin" aria-selected="true">Log in</button>
+          <button class="a-tab" role="tab" id="tabSignup" aria-selected="false">Sign up</button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <h2>Welcome back</h2>
+          <p class="a-sub">Log in to see and book available rooms.</p>
+          <label for="liEmail">Email</label>
+          <input id="liEmail" type="email" autocomplete="email" placeholder="you@gmail.com" required>
+          <label for="liPass">Password</label>
+          <input id="liPass" type="password" autocomplete="current-password" required>
+          <button class="a-btn" type="submit">Log in</button>
+          <p class="a-msg" id="liMsg" role="alert"></p>
+        </form>
+
+        <form id="signupForm" novalidate hidden>
+          <h2>Create your account</h2>
+          <p class="a-sub">Sign up with your Gmail or any other email.</p>
+          <label for="suName">Full name</label>
+          <input id="suName" type="text" autocomplete="name" required>
+          <label for="suEmail">Email</label>
+          <input id="suEmail" type="email" autocomplete="email" placeholder="you@gmail.com" required>
+          <p class="a-hint" id="suHint"></p>
+          <label for="suPass">Password</label>
+          <input id="suPass" type="password" autocomplete="new-password" minlength="8" required>
+          <label for="suPass2">Confirm password</label>
+          <input id="suPass2" type="password" autocomplete="new-password" required>
+          <button class="a-btn" type="submit">Create account</button>
+          <p class="a-msg" id="suMsg" role="alert"></p>
+        </form>
+
+        <div class="a-or">or</div>
+        <div id="gbtn"></div>
+        <p class="a-msg" id="gMsg" role="alert"></p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Booking, My Bookings and toast are created by js/app.js -->
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="js/app.js"></script>
+<script src="js/extras.js"></script>   <!-- UPGRADE: loaded after app.js -->
+</body>
+</html>

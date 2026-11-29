@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smart Booking | CoWorkSpace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/v3.css" />
+</head>
+<body>
+<header class="v3-top">
+  <a href="index.html" class="logo"><span class="dot"></span>CoWorkSpace</a>
+  <div class="v3-top-r"><span id="who" class="muted"></span><a class="btn btn-ghost" href="index.html">← Back to website</a></div>
+</header>
+
+<main class="v3-wrap">
+  <div id="notice" class="v3-notice" hidden></div>
+  <div class="v3-tabs" role="tablist">
+    <button class="v3-tab on" data-tab="find" type="button">Find a space</button>
+    <button class="v3-tab" data-tab="mine" type="button">My schedule <span id="badge" class="v3-badge" hidden></span></button>
+  </div>
+
+  <!-- ===================== FIND A SPACE ===================== -->
+  <section id="tab-find">
+    <form id="form" class="v3-card v3-form" autocomplete="off">
+      <label>Space<select id="fType">
+        <option value="any">Any space</option><option value="meeting_room">Meeting room</option><option value="hot_desk">Hot desk</option>
+        <option value="Boardroom">Boardroom</option><option value="Training">Training room</option><option value="Huddle">Huddle room</option></select></label>
+      <label>Date<input type="date" id="fDate" required /></label>
+      <label>Start<input type="time" id="fTime" value="10:00" step="3600" required /></label>
+      <label>Hours<input type="number" id="fHours" min="1" max="12" value="2" required /></label>
+      <label>People<input type="number" id="fGuests" min="1" max="500" value="1" required /></label>
+      <fieldset class="v3-eq"><legend>Equipment</legend>
+        <label><input type="checkbox" value="Video Conf" /> Video conf</label>
+        <label><input type="checkbox" value="Projector" /> Projector</label>
+        <label><input type="checkbox" value="Whiteboard" /> Whiteboard</label>
+        <label><input type="checkbox" value="Smart TV" /> Smart TV</label>
+        <label><input type="checkbox" value="Monitor" /> Monitor</label>
+      </fieldset>
+      <div class="v3-actions">
+        <button class="btn btn-primary" id="btnAuto" type="submit">⚡ Auto-assign the best space</button>
+        <button class="btn btn-ghost" id="btnPlan" type="button">🗺️ Choose on the floor plan</button>
+      </div>
+    </form>
+
+    <div id="result"></div>
+
+    <div id="planBox" class="v3-card" hidden>
+      <div class="v3-plan-head">
+        <div id="floorTabs" class="v3-floors"></div>
+        <div class="v3-legend"><i class="lg free"></i>Free <i class="lg booked"></i>Booked (join waitlist) <i class="lg toosmall"></i>Too small <i class="lg blackout"></i>Closed</div>
+      </div>
+      <div id="plan" class="v3-plan"></div>
+      <div id="unplaced" class="muted"></div>
+      <div id="pick" class="v3-pick" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===================== MY SCHEDULE ===================== -->
+  <section id="tab-mine" hidden>
+    <h2 class="v3-h">My bookings</h2>
+    <p class="muted v3-note">Check in when your time starts. If you do not check in within <b id="graceTxt">15</b> minutes, the space is released for others.</p>
+    <div id="mineList" class="v3-list"></div>
+    <h2 class="v3-h">My waiting list</h2>
+    <div id="waitList" class="v3-list"></div>
+  </section>
+</main>
+<div id="toast" class="v3-toast" hidden></div>
+<script src="js/v3.js"></script>
+</body>
+</html>
